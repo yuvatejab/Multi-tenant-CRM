@@ -3,11 +3,15 @@
 import express from "express";
 import cors from "cors";
 import prisma from "./db/prisma";
+import { authMiddleware } from "./middleware/auth.middleware";
+import leadRoutes from "./modules/leads/lead.routes";
 
 const app = express();
 
 app.use(cors());
 app.use(express.json());
+
+app.use("/api/v1/leads", leadRoutes);
 
 export default app;
 
@@ -35,3 +39,14 @@ app.get("/db-health", async (_req, res) => {
     });
   }
 });
+
+app.get(
+  "/api/me",
+  authMiddleware,
+  (req, res) => {
+    res.json({
+      success: true,
+      user: req.currentUser,
+    });
+  }
+);
